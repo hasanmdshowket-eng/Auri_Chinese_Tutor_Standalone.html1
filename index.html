@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文小老师 (Zhōngwén Xiǎo Lǎoshī) - AI Tutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Canvas Confetti for Gamification -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <div id="app-container">
+        <!-- HEADER -->
+        <header>
+            <div class="logo">
+                <h1>中文小老师</h1>
+                <p data-i18n="app_title">AI Tutor</p>
+            </div>
+            <div class="user-info">
+                <select id="lang-select" onchange="setLang(this.value)" style="margin-right:10px; padding:3px; border-radius:5px;">
+                    <option value="en">EN 🇺🇸</option>
+                    <option value="th">TH 🇹🇭</option>
+                    <option value="zh">ZH 🇨🇳</option>
+                </select>
+                <span class="user-score">⭐ <span id="xp-points">0</span> <span data-i18n="xp_label">XP</span></span>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="main-content">
+            <!-- HOME VIEW -->
+            <section id="home-view" class="view active">
+                <div class="welcome-card">
+                    <h2 data-i18n="welcome">Welcome to AI Tutor!</h2>
+                    <p id="current-topic" data-i18n="select_week">Select a Week to begin</p>
+                    <button id="open-report-btn" class="action-btn mt-2" style="margin-top:15px; background: white; color: var(--primary-red);" data-i18n="report_btn">📊 Progress Report</button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card progress-card">
+                        <h3 data-i18n="course_progress">Course Progress</h3>
+                        <div class="progress-ring">
+                            <svg viewBox="0 0 36 36" class="circular-chart gold">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text x="18" y="20.35" class="percentage">0%</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="card streak-card">
+                        <h3 data-i18n="streak_title">Learning Streak</h3>
+                        <div class="streak-count">🔥 <span id="streak-points">1</span></div>
+                        <p data-i18n="streak_keep_it_up">Keep it up to earn the "Pinyin Master" badge!</p>
+                    </div>
+                </div>
+
+                <div class="level-selector" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 10px; color: var(--acc-blue);" data-i18n="curriculum_title">Curriculum (32 Weeks)</h3>
+                    <div id="week-list" class="week-list-container">
+                        <!-- Buttons injected by app.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- LESSON VIEW -->
+            <section id="lesson-view" class="view">
+                <div class="lesson-header">
+                    <button class="back-btn" id="back-to-home" data-i18n="btn_back">← Back</button>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="lesson-progress" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="mascot-tutor">
+                    <div class="mascot-img">👩‍🏫</div>
+                    <div class="mascot-bubble" id="tutor-message">
+                        你好！Let's learn our first words! Ready?
+                        <button class="speak-btn ml-2" onclick="playTTS('你好！Let\'s learn our first words! Ready?')">🔊</button>
+                    </div>
+                </div>
+
+                <div class="grammar-box" id="grammar-box" style="display: none;">
+                    <strong><span data-i18n="grammar_focus">📖 Grammar Focus:</span></strong> <span id="grammar-text"></span>
+                </div>
+
+                <div class="flashcard-container" id="current-flashcard">
+                    <!-- Flashcard injected by JS -->
+                </div>
+
+                <div class="lesson-controls">
+                    <button class="action-btn" id="listen-btn" data-i18n="btn_listen">🔊 Listen</button>
+                    <button class="action-btn voice-btn" id="record-btn" data-i18n="btn_speak">🎤 Speak</button>
+                    <button class="action-btn next-btn" id="next-word-btn" data-i18n="btn_next">Next ➔</button>
+                </div>
+                
+                <div id="feedback-panel" class="feedback-panel hidden">
+                    <p id="feedback-text"></p>
+                </div>
+            </section>
+
+            <!-- QUIZ VIEW -->
+            <section id="quiz-view" class="view">
+                <div class="lesson-header">
+                    <h2 data-i18n="quiz_title" style="flex-grow:1; text-align:center;">Week Quiz</h2>
+                </div>
+                
+                <div class="card" style="text-align: left; padding: 25px;">
+                    <h3 id="quiz-question-text" data-i18n="quiz_question">Select the correct meaning for:</h3>
+                    <div id="quiz-target-word" class="fc-character" style="font-size:3rem; text-align:center; margin: 20px 0;"></div>
+                    
+                    <div id="quiz-options" style="display:flex; flex-direction:column; gap:10px;">
+                        <!-- Options injected via JS -->
+                    </div>
+                </div>
+
+                <div id="quiz-feedback" class="feedback-panel hidden" style="margin-top:20px;"></div>
+            </section>
+
+            <!-- REPORT VIEW -->
+            <section id="report-view" class="view">
+                <div class="lesson-header">
+                    <button class="back-btn" id="back-from-report" data-i18n="btn_back">← Back</button>
+                    <h2 data-i18n="report_title" style="flex-grow:1; text-align:center;">Progress Report</h2>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="overall_progress">Overall Progress</h3>
+                    <p style="font-size: 2rem; color: var(--primary-red); font-weight: bold;"><span id="report-unlocked"></span> / 32</p>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="score_label" style="margin-bottom: 10px;">Quiz Scores</h3>
+                    <div id="report-scores" style="max-height: 250px; overflow-y: auto; text-align:left;">
+                        <!-- Scores injected via JS -->
+                    </div>
+                </div>
+
+                <button class="primary-btn" id="print-worksheet-btn" data-i18n="worksheet_btn">🖨️ Print Worksheet</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- CHATBOT UI -->
+    <div id="chatbot-container">
+        <button id="chatbot-toggle-btn">💬 Ask Teacher</button>
+        <div id="chatbot-window" class="hidden">
+            <div id="chatbot-header">
+                <h3>👩‍🏫 AI Tutor</h3>
+                <button id="chatbot-close-btn">✖</button>
+            </div>
+            <div id="chatbot-messages">
+                <div class="chat-msg ai-msg">你好！I am your AI Tutor. Ask me about this week's grammar, vocab, or how to say something!</div>
+            </div>
+            <div id="chatbot-input-area">
+                <input type="text" id="chatbot-input" placeholder="Type your question..." autocomplete="off">
+                <button id="chatbot-send-btn">➔</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
